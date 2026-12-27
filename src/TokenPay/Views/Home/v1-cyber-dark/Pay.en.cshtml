@@ -311,6 +311,7 @@ else
             <span class="coin2">Buy @Model.Currency.ToCurrency(chain)</span><span class="arr">→</span>
           </a>
         </div>
+        @await Html.PartialAsync("~/Views/Shared/_UsdcFunding.cshtml", (Model, true))
 
         <footer><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--green)"></span> <a class="tplink" href="https://github.com/LightCountry/TokenPay" target="_blank" rel="noopener">TokenPay</a> · Crypto Payments · On-chain monitoring · Auto settlement</footer>
       </div>

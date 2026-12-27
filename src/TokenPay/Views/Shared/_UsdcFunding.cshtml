@@ -1,0 +1,31 @@
+@using TokenPay.Domains
+@using TokenPay.Models.EthModel
+@model (TokenOrders Order, bool English)
+@inject List<EVMChain> Chains
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    if (!bool.TryParse(Config["EnableBitpontFunding"], out var enabled) || !enabled ||
+        Model.Order.Status != OrderStatus.Pending ||
+        ViewData["ExpireTime"] is not DateTime expiry || expiry.ToUniversalTime() <= DateTime.UtcNow)
+    {
+        return;
+    }
+    var route = UsdcFunding.Find(Model.Order.Currency, Chains);
+    if (route == null) return;
+}
+<details style="margin: 1em 0; max-width: calc(100vw - 3rem); font-size: 0.94rem; line-height: 1.5; text-align: left">
+    <summary style="cursor: pointer">
+        @(Model.English ? $"Need USDC on {route.Network}?" : $"需要 {route.Network} 网络上的 USDC？")
+    </summary>
+    <p style="margin: 0.6em 0">
+        @(Model.English
+            ? "Fund your own wallet first. Check fees and timing on Bitpont. Return here and confirm the order is still active before paying."
+            : "请先为自己的钱包充值，并在 Bitpont 确认费用和到账时间。充值后请返回此页，确认订单仍有效，再按页面提示付款。")
+    </p>
+    <a href="@route.SwapUrl" target="_blank" rel="noopener noreferrer" style="display: block; padding: 0.5em 0; color: inherit; text-decoration: underline">
+        @(Model.English ? $"Swap {route.Asset} for USDC on Bitpont" : $"在 Bitpont 将 {route.Asset} 兑换为 USDC")
+    </a>
+    <a href="@route.BridgeUrl" target="_blank" rel="noopener noreferrer" style="display: block; padding: 0.5em 0; color: inherit; text-decoration: underline">
+        @(Model.English ? "Bridge USDC from Base on Bitpont" : "在 Bitpont 将 USDC 从 Base 跨链转入")
+    </a>
+</details>
