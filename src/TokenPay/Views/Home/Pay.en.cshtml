@@ -105,7 +105,7 @@ else
                 <div>1. Buy <span class="text-danger">@Model.Currency.ToCurrency(chain)</span> on <a href="https://www.okx.com/buy-crypto#sourceBase=@Model.Currency.ToCurrency(chain)" target="_blank">OKX</a></div>
                 <div>2. Buy <span class="text-danger">@Model.Currency.ToCurrency(chain)</span> on <a href="https://p2p.binance.com/express/buy/@Model.Currency.ToCurrency(chain)" target="_blank">Binance</a></div>
             </div>
-            @await Html.PartialAsync("~/Views/Shared/_UsdcFunding.cshtml", (Model, true))
+            @await Html.PartialAsync("~/Views/Shared/_WalletFunding.cshtml", (Model, true))
         </div>
     </div>
 
