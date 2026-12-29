@@ -6,10 +6,12 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Config
 @{
     if (Model.Order.Status != OrderStatus.Pending ||
-        ViewData["ExpireTime"] is not DateTime expiry || expiry.ToUniversalTime() <= DateTime.UtcNow)
+        ViewData["ExpireTime"] is not DateTime expiry)
     {
         return;
     }
+    var remainingMs = (long)(expiry.ToUniversalTime() - DateTime.UtcNow).TotalMilliseconds;
+    if (remainingMs <= 0) return;
     WalletFunding? route;
     if (Model.Order.Currency is "USDT_TRC20" or "TRX")
     {
@@ -25,7 +27,7 @@
     }
     if (route == null) return;
 }
-<details style="margin: 1em 0; max-width: calc(100vw - 3rem); font-size: 0.94rem; line-height: 1.5; text-align: left">
+<details hidden style="margin: 1em 0; max-width: calc(100vw - 3rem); font-size: 0.94rem; line-height: 1.5; text-align: left">
     <summary style="cursor: pointer">
         @(Model.English ? $"Need {route.Token} on {route.Network}?" : $"需要 {route.Network} 网络上的 {route.Token}？")
     </summary>
@@ -44,3 +46,36 @@
         </a>
     }
 </details>
+
+<script>
+(() => {
+    // Polling can stall offline and background tabs can delay timers.
+    const panel = document.currentScript.previousElementSibling;
+    const lifetime = @remainingMs.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    const start = Date.now();
+    const tick = performance.getEntriesByType?.('navigation')[0]?.responseStart ?? performance.now();
+    const left = () => lifetime - Math.max(Date.now() - start, performance.now() - tick);
+
+    function check(event) {
+        if (left() > 0) return;
+        if (event) event.preventDefault();
+        panel.remove();
+        document.removeEventListener('visibilitychange', check);
+        window.removeEventListener('pageshow', check);
+    }
+
+    function expire() {
+        const delay = left();
+        if (delay > 0) setTimeout(expire, Math.min(Math.ceil(delay), 2147483647));
+        else check();
+    }
+
+    panel.addEventListener('click', check);
+    panel.addEventListener('auxclick', check);
+    panel.addEventListener('contextmenu', check);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', check);
+    expire();
+    panel.hidden = false;
+})();
+</script>
