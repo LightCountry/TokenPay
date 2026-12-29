@@ -106,6 +106,7 @@ else
                 <div>1. 在 <a href="https://www.okx.com/buy-crypto#sourceBase=@Model.Currency.ToCurrency(chain)" target="_blank">OKX（欧易）</a> 购买 <span class="text-danger">@Model.Currency.ToCurrency(chain)</span></div>
                 <div>2. 在 <a href="https://p2p.binance.com/express/buy/@Model.Currency.ToCurrency(chain)" target="_blank">Binance（币安）</a> 购买 <span class="text-danger">@Model.Currency.ToCurrency(chain)</span></div>
             </div>
+            @await Html.PartialAsync("~/Views/Shared/_WalletFunding.cshtml", (Model, false))
         </div>
     </div>
 
